@@ -580,6 +580,19 @@ function displayStreak() {
 
         }
 
+        // Limit: emotka + odstęp + licznik muszą się zmieścić w oknie.
+        // 0.85 zostawia zapas na animację powiększenia (scale 1.1).
+        const gap = 15;
+
+        const maxWidth =
+            window.innerWidth * 0.85 -
+            counter.offsetWidth -
+            gap;
+
+        if (maxWidth > 0) {
+            width = Math.min(width, maxWidth);
+        }
+
         img.style.width =
             `${Math.round(width)}px`;
 
@@ -606,11 +619,6 @@ function displayStreak() {
 
     img.src =
         config.currentStreak.url;
-
-    // Obrazek z cache może być już gotowy
-    if (img.complete && img.naturalWidth) {
-        applySize();
-    }
 
     img.style.objectFit =
         "contain";
@@ -645,6 +653,12 @@ function displayStreak() {
 
     main.appendChild(img);
     main.appendChild(counter);
+
+    // Obrazek z cache może być już gotowy
+    // (onload i tak się wywoła, ale tak unikamy mignięcia)
+    if (img.complete && img.naturalWidth) {
+        applySize();
+    }
 
     // ================================================
     // ANIMACJA POJAWIENIA
