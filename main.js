@@ -46,7 +46,7 @@ const config = {
         url.searchParams.get("wideThreshold") || 1.3
     ),
     wideBoost: Number(
-        url.searchParams.get("wideBoost") || 1.2
+        url.searchParams.get("wideBoost") || 1
     ),
     wideMaxRatio: Number(
         url.searchParams.get("wideMaxRatio") || 3
