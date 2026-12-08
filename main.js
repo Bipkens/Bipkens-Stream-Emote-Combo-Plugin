@@ -35,6 +35,23 @@ const config = {
             ? "auto"
             : Number(url.searchParams.get("emoteSize") || 80),
 
+    // Szerokie emotki (szersze niż wyższe)
+    // wideThreshold: od jakiego stosunku szerokość/wysokość emotka
+    //   uznawana jest za szeroką (1.3 = o 30% szersza niż wyższa)
+    // wideBoost: mnożnik dodatkowego powiększenia szerokich emotek
+    //   (1 = ta sama wysokość co zwykłe emotki, 1.2 = jeszcze 20% większe)
+    // wideMaxRatio: ograniczenie dla bardzo długich emotek
+    // Z URL: &wideThreshold=1.3&wideBoost=1.2&wideMaxRatio=3
+    wideThreshold: Number(
+        url.searchParams.get("wideThreshold") || 1.3
+    ),
+    wideBoost: Number(
+        url.searchParams.get("wideBoost") || 1.2
+    ),
+    wideMaxRatio: Number(
+        url.searchParams.get("wideMaxRatio") || 3
+    ),
+
     // Pozycja
     // Możesz później zmienić:
     // top: 80
@@ -525,16 +542,75 @@ function displayStreak() {
     const img =
         document.createElement("img");
 
+    img.style.height =
+        "auto";
+
+    // Rozmiar zależy od proporcji, więc ustawiamy go
+    // dopiero gdy znamy wymiary obrazka.
+    // Do tego czasu emotka jest ukryta (żeby nie "skakała").
+    img.style.display =
+        "none";
+
+    const applySize = () => {
+
+        const w =
+            img.naturalWidth;
+
+        const h =
+            img.naturalHeight;
+
+        const base =
+            config.emoteSize === "auto"
+                ? w
+                : config.emoteSize;
+
+        let width =
+            base;
+
+        const ratio =
+            h > 0 ? w / h : 1;
+
+        // Szeroka emotka -> większa
+        if (ratio >= config.wideThreshold) {
+
+            width =
+                base *
+                Math.min(ratio, config.wideMaxRatio) *
+                config.wideBoost;
+
+        }
+
+        img.style.width =
+            `${Math.round(width)}px`;
+
+        img.style.display =
+            "";
+
+    };
+
+    img.onload =
+        applySize;
+
+    // Awaryjnie: gdy obrazek się nie wczyta, pokaż domyślny rozmiar
+    img.onerror = () => {
+
+        img.style.width =
+            config.emoteSize === "auto"
+                ? "auto"
+                : `${config.emoteSize}px`;
+
+        img.style.display =
+            "";
+
+    };
+
     img.src =
         config.currentStreak.url;
 
-    img.style.width =
-        config.emoteSize === "auto"
-            ? "auto"
-            : `${config.emoteSize}px`;
-
-    img.style.height =
-        "auto";
+    // Obrazek z cache może być już gotowy
+    if (img.complete && img.naturalWidth) {
+        applySize();
+    }
 
     img.style.objectFit =
         "contain";
