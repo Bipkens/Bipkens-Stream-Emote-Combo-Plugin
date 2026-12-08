@@ -46,7 +46,7 @@ const config = {
         url.searchParams.get("wideThreshold") || 1.3
     ),
     wideBoost: Number(
-        url.searchParams.get("wideBoost") || 0.8
+        url.searchParams.get("wideBoost") || 1.2
     ),
     wideMaxRatio: Number(
         url.searchParams.get("wideMaxRatio") || 3
@@ -580,21 +580,52 @@ function displayStreak() {
 
         }
 
-        // Limit: emotka + odstęp + licznik muszą się zmieścić w oknie.
-        // 0.85 zostawia zapas na animację powiększenia (scale 1.1).
+        // Lewa krawędź emotki ma być tam, gdzie byłaby
+        // lewa krawędź zwykłej emotki (grupa: emotka + odstęp + licznik
+        // jest wyśrodkowana, więc liczymy od zwykłej szerokości "base").
         const gap = 15;
 
+        const centerX =
+            window.innerWidth * config.positionLeft / 100;
+
+        const counterW =
+            counter.offsetWidth;
+
+        const leftEdge =
+            centerX - (base + gap + counterW) / 2;
+
+        // Limit: prawa krawędź licznika musi się mieścić w oknie
+        // (z zapasem na animację powiększenia scale 1.1, która
+        // rozszerza obraz od środka okna).
+        const rightLimit =
+            centerX +
+            (window.innerWidth - centerX) / 1.1 -
+            5;
+
         const maxWidth =
-            window.innerWidth * 0.85 -
-            counter.offsetWidth -
-            gap;
+            rightLimit - leftEdge - gap - counterW;
 
         if (maxWidth > 0) {
             width = Math.min(width, maxWidth);
         }
 
+        width =
+            Math.round(width);
+
         img.style.width =
-            `${Math.round(width)}px`;
+            `${width}px`;
+
+        // Układ liczy emotkę jako zwykłą (szerokość "base"), dzięki
+        // czemu lewa krawędź zostaje w tym samym miejscu. Nadwyżkę
+        // szerokości "wyrównujemy" przesunięciem licznika w prawo.
+        const shift =
+            width - base;
+
+        img.style.marginRight =
+            `${-shift}px`;
+
+        counter.style.left =
+            `${shift}px`;
 
         img.style.display =
             "";
