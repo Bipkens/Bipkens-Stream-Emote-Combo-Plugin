@@ -25,7 +25,7 @@ const config = {
     // 30000 = 30 sekund
     // 60000 = 60 sekund
     displayTime: Number(
-    url.searchParams.get("displayTime") || 10000
+    url.searchParams.get("displayTime") || 15000
 ),
 
     // Wielkość emotki w px. Z URL: &emoteSize=128
